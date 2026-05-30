@@ -1,8 +1,8 @@
 flask
+flask-cors
 streamlit
+requests
 scikit-learn
 pandas
 numpy
 joblib
-requests
-matplotlib

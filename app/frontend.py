@@ -1,88 +1,43 @@
 import streamlit as st
 import requests
+import os
 
-API_URL = "https://sentiment-deployment-capstone.onrender.com/predict"
-HEALTH_URL = "https://sentiment-deployment-capstone.onrender.com/health"
+API_BASE = os.getenv("API_BASE", "http://backend:5000")
 
-st.set_page_config(
-    page_title="Twitter Sentiment Analyzer",
-    page_icon="💬",
-    layout="centered"
-)
+API_URL = f"{API_BASE}/predict"
+HEALTH_URL = f"{API_BASE}/health"
+
+st.set_page_config(page_title="Twitter Sentiment Analyzer", page_icon="💬")
 
 st.title("Twitter Sentiment Analyzer")
 
-# ============================================================
-# BACKEND STATUS
-# ============================================================
-
+# Backend status
 try:
-    health_response = requests.get(HEALTH_URL, timeout=3)
-
-    if health_response.status_code == 200:
+    r = requests.get(HEALTH_URL, timeout=3)
+    if r.status_code == 200:
         st.success("Backend Connected")
-
     else:
         st.error("Backend Error")
-
-except Exception:
+except:
     st.error("Backend Not Running")
-    st.code("python app/main.py")
 
-# ============================================================
-# INPUT
-# ============================================================
-
-user_text = st.text_area(
-    "Enter Text",
-    placeholder="Type something..."
-)
-
-# ============================================================
-# PREDICT
-# ============================================================
+# Input
+text = st.text_area("Enter Text")
 
 if st.button("Predict Sentiment"):
-
-    if user_text.strip() == "":
-        st.warning("Please enter text")
-
+    if text.strip() == "":
+        st.warning("Enter text")
     else:
-
         try:
+            res = requests.post(API_URL, json={"text": text}, timeout=5)
 
-            response = requests.post(
-                API_URL,
-                json={"text": user_text},
-                timeout=5
-            )
-
-            if response.status_code == 200:
-
-                result = response.json()
-
-                prediction = result["prediction"]
-
-                source = result.get("source", "unknown")
-
+            if res.status_code == 200:
+                result = res.json()
                 st.subheader("Prediction")
-
-                if prediction == "positive":
-                    st.success(f"Positive")
-
-                elif prediction == "negative":
-                    st.error(f"Negative")
-
-                else:
-                    st.info(f"Neutral")
-
-                st.write("Prediction Source:", source)
-
+                st.write(result["prediction"])
+                st.caption("Source: " + result.get("source", "unknown"))
             else:
-                st.error("API Error")
-                st.write(response.text)
+                st.error(res.text)
 
         except Exception as e:
-
-            st.error("Connection Failed")
-            st.write(e)
+            st.error(str(e))

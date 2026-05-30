@@ -110,11 +110,11 @@ def normalize_text(text):
     for old, new in replacements.items():
         text = text.replace(old, new)
 
-    text = re.sub(r"http\\S+|www\\S+", " ", text)
-    text = re.sub(r"@\\w+", " ", text)
+    text = re.sub(r"http\S+|www\S+", " ", text)
+    text = re.sub(r"@\w+", " ", text)
     text = re.sub(r"#", " ", text)
-    text = re.sub(r"[^a-zA-Z0-9\\s]", " ", text)
-    text = re.sub(r"\\s+", " ", text).strip()
+    text = re.sub(r"[^a-zA-Z0-9\s]", " ", text)
+    text = re.sub(r"\s+", " ", text).strip()
 
     return text
 
@@ -139,24 +139,12 @@ X_train, X_test, y_train, y_test = train_test_split(
 # VECTORIZER
 # ============================================================
 
-vectorizer = FeatureUnion([
-    (
-        "word_features",
-        TfidfVectorizer(
-            analyzer="word",
-            ngram_range=(1, 3),
-            lowercase=True
-        )
-    ),
-    (
-        "char_features",
-        TfidfVectorizer(
-            analyzer="char_wb",
-            ngram_range=(3, 5),
-            lowercase=True
-        )
-    )
-])
+vectorizer = TfidfVectorizer(
+    analyzer="word",
+    ngram_range=(1, 2),
+    lowercase=True,
+    max_features=5000
+)
 
 X_train_vec = vectorizer.fit_transform(X_train)
 X_test_vec = vectorizer.transform(X_test)
@@ -166,7 +154,8 @@ X_test_vec = vectorizer.transform(X_test)
 # ============================================================
 
 model = LogisticRegression(
-    max_iter=5000,
+    max_iter=2000,
+    solver="liblinear",
     class_weight="balanced"
 )
 
@@ -214,15 +203,8 @@ for text in tests:
 
 os.makedirs("model", exist_ok=True)
 
-joblib.dump(
-    model,
-    "model/sentiment_model.pkl"
-)
-
-joblib.dump(
-    vectorizer,
-    "model/vectorizer.pkl"
-)
+joblib.dump(model, "model/sentiment_model.pkl")
+joblib.dump(vectorizer, "model/vectorizer.pkl")
 
 print("\nModel Saved Successfully")
 print("Vectorizer Saved Successfully")
