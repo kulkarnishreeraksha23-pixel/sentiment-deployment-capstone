@@ -14,6 +14,7 @@ The application predicts whether a tweet or short sentence is **positive, negati
 - Handles negation phrases such as "not good", "not bad", and "not that good"
 - Flask backend API
 - Streamlit frontend interface
+- Batch CSV prediction with common tweet text column names
 - Model serialization using Joblib
 - Docker-ready project structure
 
@@ -50,3 +51,18 @@ sentiment-deployment-capstone/
 ├── requirements.txt        # Dependencies
 ├── Dockerfile              # Container setup
 └── README.md               # Project documentation
+```
+
+## Batch CSV Prediction
+
+The Streamlit app can analyze up to 100 rows from a CSV file. Supported text
+columns are `text`, `tweet`, `tweet_text`, `full_text`, `content`, and
+`message`, matching common Twitter/X export formats.
+
+The Flask API also exposes `POST /predict-batch`:
+
+```json
+{
+  "texts": ["Great launch", "This update is confusing"]
+}
+```
