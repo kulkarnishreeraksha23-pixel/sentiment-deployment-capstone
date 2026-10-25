@@ -2,8 +2,10 @@ import streamlit as st
 import requests
 import os
 
-API_BASE = os.getenv("API_BASE", "http://backend:5000")
-
+API_BASE = os.getenv(
+    "API_BASE",
+    "https://sentiment-deployment-capstone.onrender.com"
+)
 API_URL = f"{API_BASE}/predict"
 HEALTH_URL = f"{API_BASE}/health"
 
